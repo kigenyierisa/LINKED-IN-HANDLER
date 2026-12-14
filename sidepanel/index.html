@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en" class="opening-pending">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedPilot</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <div class="opening-scrim" id="opening-scrim" aria-hidden="true"></div>
+      <header class="app-header">
+        <div class="brand-lockup" id="brand-lockup">
+          <img class="brand-mark" src="assets/linkedpilot-icon.svg" alt="">
+          <div class="brand-copy">
+            <h1 aria-label="LinkedPilot">
+              <span class="brand-word" aria-hidden="true">
+                <span class="brand-letter">L</span>
+                <span class="brand-letter">i</span>
+                <span class="brand-letter">n</span>
+                <span class="brand-letter">k</span>
+                <span class="brand-letter">e</span>
+                <span class="brand-letter">d</span>
+              </span>
+              <span class="brand-word brand-accent" aria-hidden="true">
+                <span class="brand-letter">P</span>
+                <span class="brand-letter">i</span>
+                <span class="brand-letter">l</span>
+                <span class="brand-letter">o</span>
+                <span class="brand-letter">t</span>
+              </span>
+            </h1>
+            <p>Writing desk for LinkedIn</p>
+          </div>
+        </div>
+        <span class="status-pill" aria-label="Extension ready" title="Extension ready">
+          <span class="status-dot" aria-hidden="true"></span>
+          Ready
+        </span>
+      </header>
+
+      <nav class="tab-bar" aria-label="LinkedPilot sections" role="tablist">
+        <button class="tab-button active" id="tab-write" type="button" role="tab"
+          aria-selected="true" aria-controls="panel-write" data-tab="write">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+          <span>Write</span>
+        </button>
+        <button class="tab-button" id="tab-reply" type="button" role="tab"
+          aria-selected="false" aria-controls="panel-reply" data-tab="reply">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10 5 6l4-4"/><path d="M5 6h9a5 5 0 0 1 5 5v7"/><path d="M5 6v13h14"/></svg>
+          <span>Reply</span>
+        </button>
+        <button class="tab-button" id="tab-queue" type="button" role="tab"
+          aria-selected="false" aria-controls="panel-queue" data-tab="queue">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><circle cx="16" cy="16" r="3"/><path d="M16 14v2l1 1"/></svg>
+          <span>Queue</span>
+        </button>
+        <button class="tab-button" id="tab-settings" type="button" role="tab"
+          aria-selected="false" aria-controls="panel-settings" data-tab="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3"/><path d="M2 14h4m4-6h4m4 8h4"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <section class="tab-panel active" id="panel-write" role="tabpanel"
+        aria-labelledby="tab-write" data-panel="write">
+        <form class="card write-form" id="write-form">
+          <div class="section-heading">
+            <h2>Turn an idea into a post</h2>
+            <p>Generate three distinct drafts, then make them yours.</p>
+          </div>
+
+          <label class="field-label" for="post-idea">Your idea</label>
+          <textarea id="post-idea" name="idea" rows="5" required
+            placeholder="What would you like to share?"></textarea>
+
+          <label class="field-label" id="post-tone-label">Tone</label>
+          <div class="tone-picker" id="tone-picker">
+            <button class="tone-trigger" id="post-tone-trigger" type="button"
+              aria-labelledby="post-tone-label post-tone-current"
+              aria-haspopup="listbox" aria-expanded="false" aria-controls="post-tone-menu">
+              <span id="post-tone-current">Professional</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <div class="tone-menu" id="post-tone-menu" role="listbox"
+              aria-labelledby="post-tone-label" hidden>
+              <button class="tone-option" type="button" role="option"
+                data-tone="Professional" aria-selected="true" tabindex="0">Professional</button>
+              <button class="tone-option" type="button" role="option"
+                data-tone="Casual" aria-selected="false" tabindex="-1">Casual</button>
+              <button class="tone-option" type="button" role="option"
+                data-tone="Bold" aria-selected="false" tabindex="-1">Bold</button>
+            </div>
+          </div>
+          <select id="post-tone" name="tone" hidden aria-hidden="true" tabindex="-1">
+            <option value="Professional">Professional</option>
+            <option value="Casual">Casual</option>
+            <option value="Bold">Bold</option>
+          </select>
+
+          <button class="button button-primary generate-button" id="generate-drafts" type="submit">
+            Generate 3 drafts
+          </button>
+          <p class="form-status" id="write-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="skeleton-list draft-skeletons" aria-hidden="true">
+          <article class="skeleton-card">
+            <div class="skeleton-heading"><span class="skeleton-line skeleton-title"></span><span class="skeleton-line skeleton-tag"></span></div>
+            <span class="skeleton-line skeleton-copy"></span>
+            <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
+            <span class="skeleton-block"></span>
+            <div class="skeleton-actions"><span></span><span></span><span></span></div>
+          </article>
+          <article class="skeleton-card">
+            <div class="skeleton-heading"><span class="skeleton-line skeleton-title"></span><span class="skeleton-line skeleton-tag"></span></div>
+            <span class="skeleton-line skeleton-copy"></span>
+            <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
+            <span class="skeleton-block"></span>
+            <div class="skeleton-actions"><span></span><span></span><span></span></div>
+          </article>
+          <article class="skeleton-card">
+            <div class="skeleton-heading"><span class="skeleton-line skeleton-title"></span><span class="skeleton-line skeleton-tag"></span></div>
+            <span class="skeleton-line skeleton-copy"></span>
+            <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
+            <span class="skeleton-block"></span>
+            <div class="skeleton-actions"><span></span><span></span><span></span></div>
+          </article>
+        </div>
+        <div class="draft-list" id="draft-results" aria-live="polite">
+          <div class="empty-state">
+            <span class="empty-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+            </span>
+            <h3>Your next post starts here</h3>
+            <p>Add an idea above to create three drafts you can shape and share.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-reply" role="tabpanel"
+        aria-labelledby="tab-reply" data-panel="reply" hidden>
+        <div class="card reply-source-card">
+          <div class="section-heading">
+            <h2>Post to reply to</h2>
+            <p>Click a post's "Reply with LinkedPilot" button to select it, or use Read this post.</p>
+          </div>
+          <button class="button button-secondary" id="read-this-post" type="button">
+            Read this post
+          </button>
+          <p class="reply-author" id="reply-author"></p>
+          <div class="reply-post-text empty" id="reply-post-text">No post selected yet.</div>
+        </div>
+
+        <form class="card reply-form" id="reply-form">
+          <button class="button button-primary" id="generate-replies" type="submit">
+            Generate 3 replies
+          </button>
+          <p class="form-status" id="reply-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="skeleton-list reply-skeletons" aria-hidden="true">
+          <article class="skeleton-card">
+            <div class="skeleton-heading"><span class="skeleton-line skeleton-title"></span><span class="skeleton-line skeleton-tag"></span></div>
+            <span class="skeleton-line skeleton-copy"></span>
+            <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
+            <span class="skeleton-block skeleton-block-short"></span>
+            <div class="skeleton-actions"><span></span><span></span></div>
+          </article>
+          <article class="skeleton-card">
+            <div class="skeleton-heading"><span class="skeleton-line skeleton-title"></span><span class="skeleton-line skeleton-tag"></span></div>
+            <span class="skeleton-line skeleton-copy"></span>
+            <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
+            <span class="skeleton-block skeleton-block-short"></span>
+            <div class="skeleton-actions"><span></span><span></span></div>
+          </article>
+          <article class="skeleton-card">
+            <div class="skeleton-heading"><span class="skeleton-line skeleton-title"></span><span class="skeleton-line skeleton-tag"></span></div>
+            <span class="skeleton-line skeleton-copy"></span>
+            <span class="skeleton-line skeleton-copy skeleton-copy-short"></span>
+            <span class="skeleton-block skeleton-block-short"></span>
+            <div class="skeleton-actions"><span></span><span></span></div>
+          </article>
+        </div>
+        <div class="draft-list" id="reply-results" aria-live="polite">
+          <div class="empty-state">
+            <span class="empty-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z"/></svg>
+            </span>
+            <h3>Thoughtful replies, ready when you are</h3>
+            <p>Select a LinkedIn post to see three reply options tailored to its details.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-queue" role="tabpanel"
+        aria-labelledby="tab-queue" data-panel="queue" hidden>
+        <div class="card queue-panel">
+          <div class="section-heading">
+            <h2>Post queue</h2>
+            <p>Scheduled posts publish automatically while Chrome is open. If Chrome is closed at the scheduled time, LinkedPilot attempts them when you reopen Chrome.</p>
+          </div>
+          <p class="form-status" id="queue-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="skeleton-list queue-skeletons" aria-hidden="true">
+          <article class="skeleton-card queue-skeleton-card">
+            <span class="skeleton-line skeleton-title"></span>
+            <span class="skeleton-block"></span>
+            <div class="skeleton-actions"><span></span><span></span></div>
+          </article>
+          <article class="skeleton-card queue-skeleton-card">
+            <span class="skeleton-line skeleton-title"></span>
+            <span class="skeleton-block"></span>
+            <div class="skeleton-actions"><span></span><span></span></div>
+          </article>
+        </div>
+        <div class="queue-list" id="queue-list" aria-live="polite"></div>
+      </section>
+
+      <section class="tab-panel" id="panel-settings" role="tabpanel"
+        aria-labelledby="tab-settings" data-panel="settings" hidden>
+        <form class="card settings-form" id="settings-form">
+          <div class="section-heading">
+            <h2>AI provider connection</h2>
+            <p>Credentials are stored locally in this browser.</p>
+          </div>
+
+          <fieldset class="provider-picker">
+            <legend>API provider</legend>
+            <div class="provider-grid">
+              <label class="provider-option">
+                <input type="radio" name="providerChoice" value="nvidia" checked>
+                <span class="provider-logo-frame provider-logo-frame-nvidia" aria-hidden="true">
+                  <img class="provider-logo" src="../ai-model-logos/nvidia-logo-horiz-blk-16x9%201.png" alt="">
+                </span>
+                <span class="provider-name">NVIDIA</span>
+              </label>
+              <label class="provider-option">
+                <input type="radio" name="providerChoice" value="openai">
+                <span class="provider-logo-frame">
+                  <img class="provider-logo provider-logo-square" src="../ai-model-logos/openai-com-logo-dark.png" alt="">
+                </span>
+                <span class="provider-name">OpenAI</span>
+              </label>
+              <label class="provider-option">
+                <input type="radio" name="providerChoice" value="openrouter">
+                <span class="provider-logo-frame provider-logo-frame-openrouter">
+                  <img class="provider-logo provider-logo-openrouter" src="../ai-model-logos/openrouter.png" alt="">
+                </span>
+                <span class="provider-name">OpenRouter</span>
+              </label>
+              <label class="provider-option">
+                <input type="radio" name="providerChoice" value="anthropic">
+                <span class="provider-logo-frame">
+                  <img class="provider-logo provider-logo-square" src="../ai-model-logos/anthropic.png" alt="">
+                </span>
+                <span class="provider-name">Anthropic</span>
+              </label>
+              <label class="provider-option">
+                <input type="radio" name="providerChoice" value="gemini">
+                <span class="provider-logo-frame">
+                  <img class="provider-logo provider-logo-square" src="../ai-model-logos/gemini-color.png" alt="">
+                </span>
+                <span class="provider-name">Google Gemini</span>
+              </label>
+              <label class="provider-option">
+                <input type="radio" name="providerChoice" value="custom">
+                <span class="provider-logo-frame provider-logo-frame-custom">
+                  <img class="provider-logo" src="../ai-model-logos/openaicompatible.png" alt="">
+                </span>
+                <span class="provider-name">Custom OpenAI-compatible</span>
+              </label>
+            </div>
+          </fieldset>
+          <select id="provider" name="provider" hidden aria-hidden="true" tabindex="-1">
+            <option value="nvidia">NVIDIA</option>
+            <option value="openai">OpenAI</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="anthropic">Anthropic</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="custom">Custom OpenAI-compatible</option>
+          </select>
+
+          <label class="field-label" for="api-key">API key</label>
+          <input id="api-key" name="apiKey" type="password" autocomplete="off"
+            spellcheck="false" required>
+
+          <label class="field-label" for="model-name">Model name</label>
+          <input id="model-name" name="model" type="text" autocomplete="off"
+            spellcheck="false" required>
+
+          <div id="custom-endpoint-field" hidden>
+            <label class="field-label" for="base-url">API base URL (HTTPS)</label>
+            <input id="base-url" name="baseUrl" type="url" autocomplete="url"
+              spellcheck="false" placeholder="https://api.example.com/v1">
+            <p class="field-help">Use an OpenAI-compatible chat completions API base URL.</p>
+          </div>
+
+          <div class="settings-actions">
+            <button class="button button-secondary" id="save-settings" type="submit">
+              Save settings
+            </button>
+            <button class="button button-primary" id="test-connection" type="button">
+              Test connection
+            </button>
+          </div>
+
+          <p class="form-status" id="settings-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <form class="card voice-dna-form" id="voice-dna-form">
+          <div class="section-heading">
+            <h2>Voice DNA</h2>
+            <p>Paste a few of your past posts. LinkedPilot will use them as a style reference.</p>
+          </div>
+          <label class="field-label" for="voice-dna">Your past posts</label>
+          <textarea id="voice-dna" name="voiceDNA" rows="8"
+            placeholder="Paste examples of your writing here"></textarea>
+          <button class="button button-secondary" id="save-voice-dna" type="submit">
+            Save Voice DNA
+          </button>
+          <p class="form-status" id="voice-dna-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

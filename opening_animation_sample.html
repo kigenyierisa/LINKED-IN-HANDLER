@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkedPilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-obsidian: #0B0F17;
+      --bg-surface: #121824;
+      --bg-card: #161D2B;
+      --bg-input: #0F141F;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-active: #2E7CF6;
+      --brand-blue: #0E5CD5;
+      --accent-blue: #4DA3FF;
+      --btn-blue: #1677FF;
+      --text-primary: #FFFFFF;
+      --text-secondary: #8F9BB3;
+      --ease-flow: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       1. OPENING STAGE (Flat #0B0F17 — No Bloom / No Glow)
+       ========================================================= */
+    .hero-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #0B0F17;
+      pointer-events: none;
+    }
+
+    .hero-lockup {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero-logo {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      opacity: 0;
+      transform: scale(0.72);
+      will-change: transform, opacity;
+    }
+
+    .hero-logo.pop-in {
+      animation: logoPopIn 520ms var(--ease-spring) forwards;
+    }
+
+    @keyframes logoPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.72);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Gauge SVG internal strokes & needle */
+    .gauge-ring {
+      stroke-dasharray: 390;
+      stroke-dashoffset: 390;
+      transform: rotate(-135deg);
+      transform-origin: 100px 100px;
+    }
+
+    .hero-logo.pop-in .gauge-ring {
+      animation: drawRing 620ms cubic-bezier(0.25, 1, 0.5, 1) 100ms forwards;
+    }
+
+    @keyframes drawRing {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .gauge-dot {
+      transform: scale(0);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .hero-logo.pop-in .dot-1 {
+      animation: dotPop 280ms var(--ease-spring) 240ms forwards;
+    }
+    .hero-logo.pop-in .dot-2 {
+      animation: dotPop 280ms var(--ease-spring) 330ms forwards;
+    }
+    .hero-logo.pop-in .dot-3 {
+      animation: dotPop 280ms var(--ease-spring) 420ms forwards;
+    }
+    .hero-logo.pop-in .dot-4 {
+      animation: dotPop 280ms var(--ease-spring) 510ms forwards;
+    }
+
+    @keyframes dotPop {
+      0% {
+        transform: scale(0);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .gauge-needle {
+      transform: rotate(-115deg);
+      transform-origin: 100px 100px;
+    }
+
+    .hero-logo.pop-in .gauge-needle {
+      animation: sweepNeedle 580ms cubic-bezier(0.22, 1.28, 0.36, 1) 260ms forwards;
+    }
+
+    @keyframes sweepNeedle {
+      0% {
+        transform: rotate(-115deg);
+      }
+      100% {
+        transform: rotate(0deg);
+      }
+    }
+
+    /* Wordmark */
+    .hero-title {
+      display: inline-flex;
+      align-items: baseline;
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      user-select: none;
+      will-change: transform;
+    }
+
+    .hero-title .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(18px) scale(0.84);
+      will-change: transform, opacity;
+    }
+
+    .hero-title .white {
+      color: #FFFFFF;
+    }
+
+    .hero-title .blue {
+      color: #4DA3FF;
+    }
+
+    .hero-title .char.bounce {
+      animation: letterBounce 380ms cubic-bezier(0.22, 1.45, 0.36, 1) forwards;
+    }
+
+    @keyframes letterBounce {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.84);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* =========================================================
+       2. EXTENSION INTERFACE SHELL
+       ========================================================= */
+    .app-shell {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .target-logo-slot {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      opacity: 0;
+    }
+
+    .brand-text-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .target-title-slot {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    .target-title-slot .white {
+      color: #FFFFFF;
+    }
+
+    .target-title-slot .blue {
+      color: #4DA3FF;
+    }
+
+    .brand-subtitle {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.2;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 440ms ease, transform 440ms var(--ease-flow);
+    }
+
+    .app-shell.revealed .brand-subtitle {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 480ms ease 80ms, transform 480ms var(--ease-flow) 80ms;
+    }
+
+    .app-shell.revealed .header-actions {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    .replay-btn:hover {
+      background: rgba(77, 163, 255, 0.14);
+      border-color: rgba(77, 163, 255, 0.35);
+      color: #FFFFFF;
+    }
+
+    .replay-btn svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #D6DFEE;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22C55E;
+    }
+
+    /* Cascading Entrance for Navigation & Cards */
+    .cascade-item {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 540ms ease, transform 540ms var(--ease-flow);
+    }
+
+    .app-shell.revealed .cascade-1 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 80ms;
+    }
+
+    .app-shell.revealed .cascade-2 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 160ms;
+    }
+
+    .app-shell.revealed .cascade-3 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 240ms;
+    }
+
+    /* Tab Bar */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 8px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    .tab-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 1.8;
+    }
+
+    .tab-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      background: #1C2436;
+      border-color: rgba(255, 255, 255, 0.07);
+      color: var(--accent-blue);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #E2E8F5;
+      margin-bottom: 10px;
+    }
+
+    /* Provider Grid */
+    .provider-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .provider-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    .provider-card:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .provider-card.selected {
+      background: rgba(22, 119, 255, 0.12);
+      border-color: var(--border-active);
+    }
+
+    .provider-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .badge-nv {
+      background: rgba(118, 185, 0, 0.16);
+      color: #8CD400;
+    }
+    .badge-ai {
+      background: rgba(255, 255, 255, 0.08);
+      color: #E2E8F5;
+    }
+    .badge-or {
+      background: rgba(99, 102, 241, 0.16);
+      color: #A5B4FC;
+    }
+    .badge-an {
+      background: rgba(217, 119, 6, 0.16);
+      color: #FBBF24;
+    }
+    .badge-gg {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60A5FA;
+    }
+    .badge-cu {
+      background: rgba(148, 163, 184, 0.12);
+      color: #CBD5E1;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 180ms ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--border-active);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 180ms ease, background 180ms ease;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-primary {
+      background: var(--btn-blue);
+      border: 1px solid transparent;
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .voice-textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .voice-textarea:focus {
+      border-color: var(--border-active);
+    }
+
+    @media (max-width: 520px) {
+      .provider-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .hero-title {
+        font-size: 36px;
+      }
+      .hero-logo {
+        width: 80px;
+        height: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================
+       OPENING OVERLAY (Logo Sweep -> Letter Bounce -> Header Dock)
+       ========================================================= -->
+  <div class="hero-stage" id="heroStage" aria-hidden="true">
+    <div class="hero-lockup" id="heroLockup">
+      <div class="hero-logo" id="heroLogo">
+        <svg viewBox="0 0 200 200" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="184" height="184" rx="42" fill="#0E5CD5" />
+          <circle
+            class="gauge-ring"
+            cx="100"
+            cy="100"
+            r="62"
+            stroke="#FFFFFF"
+            stroke-width="11.5"
+            stroke-linecap="round"
+          />
+          <circle class="gauge-dot dot-1" cx="59.4" cy="91.4" r="4.2" fill="#FFFFFF" opacity="0.90" />
+          <circle class="gauge-dot dot-2" cx="64.8" cy="78.0" r="4.2" fill="#FFFFFF" opacity="0.65" />
+          <circle class="gauge-dot dot-3" cx="74.5" cy="67.3" r="4.2" fill="#FFFFFF" opacity="0.42" />
+          <circle class="gauge-dot dot-4" cx="87.2" cy="60.5" r="4.2" fill="#FFFFFF" opacity="0.24" />
+          <g class="gauge-needle">
+            <line
+              x1="100"
+              y1="100"
+              x2="143"
+              y2="57"
+              stroke="#FFFFFF"
+              stroke-width="11"
+              stroke-linecap="butt"
+            />
+          </g>
+          <circle cx="100" cy="100" r="13.5" fill="#FFFFFF" />
+        </svg>
+      </div>
+
+      <div class="hero-title" id="heroTitle">
+        <span class="char white">L</span><span class="char white">i</span><span class="char white">n</span><span class="char white">k</span><span class="char white">e</span><span class="char white">d</span><span class="char blue">P</span><span class="char blue">i</span><span class="char blue">l</span><span class="char blue">o</span><span class="char blue">t</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LINKEDPILOT EXTENSION INTERFACE
+       ========================================================= -->
+  <main class="app-shell" id="appShell">
+    <header class="app-header">
+      <div class="brand-cluster">
+        <div class="target-logo-slot" id="targetLogoSlot">
+          <svg viewBox="0 0 200 200" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="8" width="184" height="184" rx="42" fill="#0E5CD5" />
+            <circle cx="100" cy="100" r="62" stroke="#FFFFFF" stroke-width="11.5" />
+            <circle cx="59.4" cy="91.4" r="4.2" fill="#FFFFFF" opacity="0.90" />
+            <circle cx="64.8" cy="78.0" r="4.2" fill="#FFFFFF" opacity="0.65" />
+            <circle cx="74.5" cy="67.3" r="4.2" fill="#FFFFFF" opacity="0.42" />
+            <circle cx="87.2" cy="60.5" r="4.2" fill="#FFFFFF" opacity="0.24" />
+            <line
+              x1="100"
+              y1="100"
+              x2="143"
+              y2="57"
+              stroke="#FFFFFF"
+              stroke-width="11"
+              stroke-linecap="butt"
+            />
+            <circle cx="100" cy="100" r="13.5" fill="#FFFFFF" />
+          </svg>
+        </div>
+
+        <div class="brand-text-col">
+          <div class="target-title-slot" id="targetTitleSlot">
+            <span class="white">Linked</span><span class="blue">Pilot</span>
+          </div>
+          <p class="brand-subtitle">Writing desk for LinkedIn</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="replay-btn" id="replayBtn" title="Replay opening animation (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          Replay
+        </button>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          READY
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-bar cascade-item cascade-1" aria-label="Workspace navigation">
+      <button type="button" class="tab-btn" data-tab="write">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+        </svg>
+        Write
+      </button>
+      <button type="button" class="tab-btn" data-tab="reply">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 14 4 9 9 4" />
+          <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+        </svg>
+        Reply
+      </button>
+      <button type="button" class="tab-btn" data-tab="queue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        Queue
+      </button>
+      <button type="button" class="tab-btn active" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14" />
+          <line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" />
+          <line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" />
+          <line x1="9" y1="8" x2="15" y2="8" />
+          <line x1="17" y1="16" x2="23" y2="16" />
+        </svg>
+        Settings
+      </button>
+    </nav>
+
+    <!-- AI Provider Connection Card -->
+    <section class="card cascade-item cascade-2">
+      <h2 class="card-title">AI provider connection</h2>
+      <p class="card-desc">Credentials are stored locally in this browser.</p>
+
+      <label class="field-label">API provider</label>
+      <div class="provider-grid" id="providerGrid">
+        <button type="button" class="provider-card selected" data-model="nvidia/nemotron-3-ultra-550b-a55b">
+          <span class="provider-badge badge-nv">NV</span>
+          <span>NVIDIA</span>
+        </button>
+        <button type="button" class="provider-card" data-model="gpt-4.1">
+          <span class="provider-badge badge-ai">AI</span>
+          <span>OpenAI</span>
+        </button>
+        <button type="button" class="provider-card" data-model="anthropic/claude-sonnet-4">
+          <span class="provider-badge badge-or">OR</span>
+          <span>OpenRouter</span>
+        </button>
+        <button type="button" class="provider-card" data-model="claude-sonnet-4-20250514">
+          <span class="provider-badge badge-an">A</span>
+          <span>Anthropic</span>
+        </button>
+        <button type="button" class="provider-card" data-model="gemini-2.5-pro">
+          <span class="provider-badge badge-gg">G</span>
+          <span>Google Gemini</span>
+        </button>
+        <button type="button" class="provider-card" data-model="custom-model">
+          <span class="provider-badge badge-cu">{}</span>
+          <span>Custom OpenAI-compatible</span>
+        </button>
+      </div>
+
+      <div class="input-group">
+        <label class="field-label" for="apiKeyInput">API key</label>
+        <input
+          id="apiKeyInput"
+          class="text-input"
+          type="password"
+          value="nvapi-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        />
+      </div>
+
+      <div class="input-group">
+        <label class="field-label" for="modelNameInput">Model name</label>
+        <input
+          id="modelNameInput"
+          class="text-input"
+          type="text"
+          value="nvidia/nemotron-3-ultra-550b-a55b"
+        />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="saveBtn">Save settings</button>
+        <button type="button" class="btn btn-primary" id="testBtn">Test connection</button>
+      </div>
+    </section>
+
+    <!-- Voice DNA Card -->
+    <section class="card cascade-item cascade-3">
+      <h2 class="card-title">Voice DNA</h2>
+      <p class="card-desc">Paste a few of your past posts. LinkedPilot will use them as a style reference.</p>
+      <label class="field-label" for="pastPostsInput">Your past posts</label>
+      <textarea
+        id="pastPostsInput"
+        class="voice-textarea"
+        placeholder="Paste 2–3 examples of your LinkedIn posts here..."
+      ></textarea>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const heroStage = document.getElementById('heroStage');
+      const heroLogo = document.getElementById('heroLogo');
+      const heroTitle = document.getElementById('heroTitle');
+      const heroChars = Array.from(heroTitle.querySelectorAll('.char'));
+      const targetLogoSlot = document.getElementById('targetLogoSlot');
+      const targetTitleSlot = document.getElementById('targetTitleSlot');
+      const appShell = document.getElementById('appShell');
+      const replayBtn = document.getElementById('replayBtn');
+
+      let timers = [];
+
+      function clearAllTimers() {
+        timers.forEach((id) => clearTimeout(id));
+        timers = [];
+      }
+
+      function schedule(fn, delay) {
+        const id = setTimeout(fn, delay);
+        timers.push(id);
+        return id;
+      }
+
+      function resetOpening() {
+        clearAllTimers();
+
+        appShell.classList.remove('revealed');
+
+        targetLogoSlot.style.opacity = '0';
+        targetTitleSlot.style.opacity = '0';
+
+        heroStage.style.transition = 'none';
+        heroStage.style.opacity = '1';
+        heroStage.style.backgroundColor = '#0B0F17';
+
+        heroLogo.classList.remove('pop-in');
+        heroLogo.style.transition = 'none';
+        heroLogo.style.transformOrigin = 'center center';
+        heroLogo.style.transform = '';
+        heroLogo.style.opacity = '';
+
+        heroTitle.style.transition = 'none';
+        heroTitle.style.transformOrigin = 'center center';
+        heroTitle.style.transform = '';
+
+        heroChars.forEach((char) => {
+          char.classList.remove('bounce');
+        });
+
+        void heroStage.offsetWidth;
+      }
+
+      function dockToHeader() {
+        heroLogo.style.transformOrigin = 'top left';
+        heroTitle.style.transformOrigin = 'top left';
+
+        const logoFrom = heroLogo.getBoundingClientRect();
+        const logoTo = targetLogoSlot.getBoundingClientRect();
+
+        const titleFrom = heroTitle.getBoundingClientRect();
+        const titleTo = targetTitleSlot.getBoundingClientRect();
+
+        const logoDx = logoTo.left - logoFrom.left;
+        const logoDy = logoTo.top - logoFrom.top;
+        const logoScale = logoTo.width / logoFrom.width;
+
+        const titleDx = titleTo.left - titleFrom.left;
+        const titleDy = titleTo.top - titleFrom.top;
+        const titleScale = titleTo.width / titleFrom.width;
+
+        const dockDuration = 920;
+        const dockEasing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+        heroLogo.style.transition = `transform ${dockDuration}ms ${dockEasing}`;
+        heroLogo.style.transform = `translate3d(${logoDx}px, ${logoDy}px, 0) scale(${logoScale})`;
+
+        heroTitle.style.transition = `transform ${dockDuration}ms ${dockEasing}`;
+        heroTitle.style.transform = `translate3d(${titleDx}px, ${titleDy}px, 0) scale(${titleScale})`;
+
+        // Fade backdrop and cascade extension interface into view smoothly
+        heroStage.style.transition = 'background-color 680ms ease';
+        heroStage.style.backgroundColor = 'rgba(11, 15, 23, 0)';
+        appShell.classList.add('revealed');
+
+        schedule(() => {
+          targetLogoSlot.style.opacity = '1';
+          targetTitleSlot.style.opacity = '1';
+          heroStage.style.opacity = '0';
+        }, dockDuration);
+      }
+
+      function playOpening() {
+        resetOpening();
+
+        // Phase 1 (0ms -> 840ms): Logo pop-in, 360° ring draw, 4 arc dots & needle sweep
+        heroLogo.classList.add('pop-in');
+
+        // Phase 2 (420ms -> 1320ms): Staggered 52ms elastic letter bounce
+        const letterStart = 420;
+        const letterStagger = 52;
+        heroChars.forEach((char, idx) => {
+          schedule(() => {
+            char.classList.add('bounce');
+          }, letterStart + idx * letterStagger);
+        });
+
+        // Phase 3 (1260ms -> 2180ms): Zero-pause continuous glide into top-left header
+        schedule(dockToHeader, 1260);
+      }
+
+      // Replay triggers
+      replayBtn.addEventListener('click', playOpening);
+      targetLogoSlot.style.cursor = 'pointer';
+      targetLogoSlot.addEventListener('click', playOpening);
+
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key.toLowerCase() === 'r' || e.code === 'Space') {
+          e.preventDefault();
+          playOpening();
+        }
+      });
+
+      // Interactive provider & tab controls
+      document.querySelectorAll('.provider-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.provider-card').forEach((c) => c.classList.remove('selected'));
+          card.classList.add('selected');
+          document.getElementById('modelNameInput').value = card.dataset.model;
+        });
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(playOpening);
+      } else {
+        window.addEventListener('load', playOpening);
+      }
+    })();
+  </script>
+</body>
+</html>
